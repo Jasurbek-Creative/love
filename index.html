@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e24">
+<meta name="color-scheme" content="dark">
+<title>Bizning yulduzlarimiz</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Manrope:wght@400;500;600&display=swap">
+<style>
+/* Layout: one calm column on a night sky. The heart-shaped constellation is the single bold moment, everything else stays quiet. */
+:root {
+  --night: #0a0e24;
+  --panel: #121842;
+  --ink: #f5ecd9;
+  --dim: #9aa3c7;
+  --gold: #f2c46d;
+  --rose: #ff8aa1;
+  --line: rgba(242, 196, 109, 0.2);
+  --display: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  --body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+html, body { background: var(--night); }
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.65;
+}
+canvas#sky, canvas#fx {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+canvas#sky { z-index: 0; }
+canvas#fx { z-index: 30; }
+
+.wrap {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  max-width: 880px;
+  margin: 0 auto;
+  padding-block: 56px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 88px;
+}
+section { min-width: 0; }
+
+.sound {
+  position: fixed;
+  z-index: 40;
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  right: max(12px, env(safe-area-inset-right, 0px));
+  font: 500 0.75rem/1 var(--body);
+  letter-spacing: 0.04em;
+  color: var(--dim);
+  background: rgba(18, 24, 66, 0.75);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 9px 14px;
+  cursor: pointer;
+}
+.sound:hover { color: var(--ink); }
+
+.eyebrow {
+  margin: 0 0 14px;
+  font: 600 0.72rem/1 var(--body);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+h1, h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 500;
+  text-wrap: balance;
+}
+h1 { font-size: clamp(2.5rem, 9vw, 4.8rem); line-height: 1.04; }
+h2 { font-size: clamp(1.9rem, 5.5vw, 2.8rem); line-height: 1.1; }
+.lead { margin: 18px 0 0; max-width: 46ch; color: var(--dim); }
+
+/* hero */
+.clock { display: flex; flex-wrap: wrap; gap: 16px 34px; margin-top: 34px; }
+.clock .u { display: flex; flex-direction: column; min-width: 0; }
+.clock .n {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: clamp(2.2rem, 8vw, 3.4rem);
+  line-height: 1;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+.clock .l {
+  margin-top: 6px;
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.clock-cap { margin: 34px 0 0; font-size: 0.9rem; color: var(--dim); }
+
+/* constellation */
+.map-head { margin-bottom: 26px; }
+.map {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  aspect-ratio: 100 / 74;
+}
+.map svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.map polygon {
+  fill: none;
+  stroke: var(--gold);
+  stroke-opacity: 0.22;
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+  vector-effect: non-scaling-stroke;
+  transition: stroke-opacity 1.2s, filter 1.2s;
+}
+.map.lit polygon {
+  stroke-opacity: 0.85;
+  stroke-dasharray: none;
+  filter: drop-shadow(0 0 6px rgba(242, 196, 109, 0.7));
+}
+.star {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.star::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 14px 3px rgba(242, 196, 109, 0.65);
+  transition: transform 0.25s, background 0.4s, box-shadow 0.4s;
+  animation: pulse 2.8s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+}
+.star:hover::before, .star.on::before { transform: scale(1.5); }
+.star.seen::before {
+  background: var(--rose);
+  box-shadow: 0 0 16px 4px rgba(255, 138, 161, 0.6);
+  animation: none;
+}
+.star:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; border-radius: 50%; }
+@keyframes pulse {
+  0%, 100% { opacity: 0.65; }
+  50% { opacity: 1; }
+}
+
+.memory {
+  margin-top: 22px;
+  padding: 24px 26px;
+  background: rgba(18, 24, 66, 0.72);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  min-height: 9.5rem;
+  min-width: 0;
+}
+.memory .when { font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--rose); margin: 0 0 8px; }
+.memory h3 { margin: 0 0 10px; font: italic 500 1.7rem/1.15 var(--display); }
+.memory p { margin: 0; color: var(--ink); max-width: 56ch; }
+.memory .hint { color: var(--dim); }
+.progress { margin: 14px 0 0; font-size: 0.85rem; color: var(--dim); font-variant-numeric: tabular-nums; }
+.fade { animation: fadein 0.5s ease both; }
+@keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* reasons */
+.reason-box {
+  margin-top: 26px;
+  padding: 30px 26px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  min-height: 9rem;
+  display: flex;
+  align-items: center;
+}
+.reason-text {
+  margin: 0;
+  font: italic 500 clamp(1.6rem, 5vw, 2.3rem)/1.25 var(--display);
+  text-wrap: balance;
+}
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-top: 20px; }
+.btn {
+  font: 600 0.95rem/1 var(--body);
+  color: #1a1330;
+  background: var(--gold);
+  border: 0;
+  border-radius: 999px;
+  padding: 14px 26px;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.2s;
+}
+.btn:hover { transform: translateY(-2px); background: #f7d388; }
+.btn:focus-visible, .ghost:focus-visible, .sound:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.counter { color: var(--dim); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+
+/* daily word */
+.daily { margin-top: 44px; padding-top: 22px; border-top: 1px solid var(--line); max-width: 34rem; }
+.daily .eyebrow { margin-bottom: 10px; color: var(--rose); }
+.daily-text { margin: 0; font: italic 500 clamp(1.5rem, 4.5vw, 2rem)/1.25 var(--display); text-wrap: balance; }
+
+/* together list */
+.todo { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 4px; }
+.todo li { border-bottom: 1px solid var(--line); }
+.todo label { display: flex; gap: 14px; align-items: center; padding: 14px 2px; cursor: pointer; min-width: 0; }
+.todo input[type="checkbox"] { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--rose); }
+.todo span { min-width: 0; overflow-wrap: anywhere; transition: color 0.3s; }
+.todo li.done span { color: var(--dim); text-decoration: line-through; text-decoration-color: var(--rose); }
+.add { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.add input[type="text"] {
+  flex: 1 1 220px; min-width: 0;
+  font: 400 1rem/1.2 var(--body); color: var(--ink);
+  background: rgba(18, 24, 66, 0.72);
+  border: 1px solid var(--line); border-radius: 999px; padding: 13px 18px;
+}
+.add input::placeholder { color: var(--dim); }
+.add input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.shot { display: block; max-width: 100%; max-height: 340px; margin-top: 16px; border-radius: 10px; object-fit: cover; }
+
+/* letter */
+.letter { max-width: 60ch; }
+.letter .body { margin-top: 26px; display: flex; flex-direction: column; gap: 18px; font-size: 1.08rem; }
+.letter .body p { margin: 0; }
+.letter .sign { font: italic 500 1.7rem/1.2 var(--display); color: var(--gold); }
+
+/* ask */
+.ask-zone {
+  position: relative;
+  margin-top: 28px;
+  min-height: 150px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px 20px;
+}
+.yes { font-size: 1rem; padding: 16px 30px; background: var(--rose); }
+.yes:hover { background: #ff9fb2; }
+.ghost {
+  font: 500 0.95rem/1 var(--body);
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 14px 26px;
+  cursor: pointer;
+  transition: left 0.25s, top 0.25s;
+}
+.ghost.floating { position: absolute; }
+.answer { margin-top: 26px; }
+.answer h3 { margin: 0; font: italic 500 clamp(2rem, 7vw, 3.2rem)/1.1 var(--display); color: var(--rose); }
+.answer p { margin: 12px 0 0; color: var(--dim); max-width: 46ch; }
+footer { color: var(--dim); font-size: 0.8rem; }
+
+@media (max-width: 520px) {
+  .wrap { gap: 72px; padding-block: 64px 56px; }
+  .memory { padding: 20px 18px; }
+  .reason-box { padding-inline: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .star::before { animation: none; }
+  .fade { animation: none; }
+  .btn, .ghost, .map polygon { transition: none; }
+}
+</style>
+
+<style>
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+img{max-width:100%}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+<button class="sound" id="soundBtn" type="button" aria-pressed="true">Ovoz yoqilgan</button>
+
+<main class="wrap">
+  <section id="hero">
+    <p class="eyebrow">Faqat sen uchun</p>
+    <h1 id="title"></h1>
+    <p class="lead">Men kodni yaxshi bilaman, lekin his-tuyg'ularimni sanab bo'lmaydi. Shuning uchun ularni yulduzlarga joyladim.</p>
+    <div class="clock" id="clock" role="timer" aria-label="Birga o'tgan vaqt">
+      <div class="u"><span class="n" id="cD">0</span><span class="l">kun</span></div>
+      <div class="u"><span class="n" id="cH">0</span><span class="l">soat</span></div>
+      <div class="u"><span class="n" id="cM">0</span><span class="l">daqiqa</span></div>
+      <div class="u"><span class="n" id="cS">0</span><span class="l">soniya</span></div>
+    </div>
+    <p class="clock-cap" id="clockCap">Biz birga bo'lgan vaqt. Har soniyasi men uchun qimmat.</p>
+    <div class="daily">
+      <p class="eyebrow" id="dailyDate"></p>
+      <p class="daily-text" id="dailyText"></p>
+    </div>
+  </section>
+
+  <section id="stars">
+    <div class="map-head">
+      <p class="eyebrow">Yulduzlar turkumi</p>
+      <h2>Har bir yulduzda bitta xotira</h2>
+      <p class="lead">Yulduzlarni birma-bir bos. Hammasini topsang, nima bo'lishini ko'rasan.</p>
+    </div>
+    <div class="map" id="map"></div>
+    <div class="memory" id="memory" aria-live="polite">
+      <p class="hint">Istalgan yulduzni tanla.</p>
+    </div>
+    <p class="progress" id="progress"></p>
+  </section>
+
+  <section id="reasons">
+    <p class="eyebrow">Sabablar</p>
+    <h2>Seni nega shunchalik yaxshi ko'raman</h2>
+    <div class="reason-box"><p class="reason-text" id="reasonText" aria-live="polite">Tugmani bos, birinchi sababni ko'r.</p></div>
+    <div class="row">
+      <button class="btn" id="reasonBtn" type="button">Sabab ber</button>
+      <span class="counter" id="reasonCount"></span>
+    </div>
+  </section>
+
+  <section id="together">
+    <p class="eyebrow">Birga qilamiz</p>
+    <h2>Oldimizda hali ko'p ishlar bor</h2>
+    <p class="lead">Qilganimizni belgilab bor. Xohlasang, o'zingdan ham qo'sh.</p>
+    <ul class="todo" id="todoList"></ul>
+    <form class="add" id="todoForm">
+      <input type="text" id="todoInput" maxlength="80" placeholder="Birga nima qilishni xohlaysan?" aria-label="Yangi reja" autocomplete="off">
+      <button class="btn" id="todoAdd" type="submit">Qo'shish</button>
+    </form>
+    <p class="progress" id="todoCount"></p>
+  </section>
+
+  <section id="letter" class="letter">
+    <p class="eyebrow">Xat</p>
+    <h2>Senga bir necha so'z</h2>
+    <div class="body" id="letterBody"></div>
+  </section>
+
+  <section id="ask">
+    <p class="eyebrow">Oxirgi savol</p>
+    <h2 id="askTitle"></h2>
+    <div class="ask-zone" id="zone">
+      <button class="btn yes" id="yesBtn" type="button">Ha, albatta</button>
+      <button class="ghost" id="noBtn" type="button">Yo'q</button>
+    </div>
+    <div class="answer" id="answer" hidden>
+      <h3>Rahmat, hayotim.</h3>
+      <p id="answerText"></p>
+    </div>
+  </section>
+
+  <footer>Har bir qatori sevgi bilan yozilgan.</footer>
+</main>
+
+<script>
+/* ===== Shu yerni o'zgartiring: ism, sana, xotiralar, sabablar, xat. Hozirgi matnlar namuna. ===== */
+const CONFIG = {
+  name: "Zarnigor",
+  from: "Jasurbek",
+  since: "2026-07-20T00:00:00",
+  // Xotiraga rasm qo'shish uchun qatorga photo: "foto1.jpg" yozing (rasm index.html bilan bir papkada tursin).
+  memories: [
+    { x: 50, y: 92, date: "Boshlanishi", title: "Birinchi ko'rish", text: "Seni birinchi marta ko'rganimda nima deyishni bilmay qoldim. Hozir ham shu holat tez-tez takrorlanadi." },
+    { x: 22, y: 68, date: "Birinchi hafta", title: "Birinchi uzun suhbat", text: "Vaqt qanday o'tganini sezmay qoldik. Shunda tushundim: sen bilan gaplashish tugamasligi kerak." },
+    { x: 8,  y: 40, date: "Birinchi oy", title: "Birinchi sayr", text: "Yo'l qayerga borishi muhim emasdi. Yoningda yurishning o'zi manzil edi." },
+    { x: 20, y: 16, date: "Bir kuni", title: "Ichki hazilimiz", text: "Faqat ikkimiz tushunadigan hazil. Boshqalar uchun oddiy gap, biz uchun esa kulgi sababi." },
+    { x: 38, y: 14, date: "Bir kuni", title: "Charchagan kunim", text: "Hammasi og'ir tuyulgan kuni sening bitta xabaring kunimni yengillashtirdi." },
+    { x: 50, y: 32, date: "Bir kuni", title: "Sening kulgining", text: "Kulganingda xonadagi hamma narsa yorqinroq bo'ladi. Men shu ovozni eshitish uchun hazil o'ylab topaman." },
+    { x: 62, y: 14, date: "Bir kuni", title: "Birinchi sovg'a", text: "Sovg'aning o'zi emas, uni ochgandagi yuzing esdan chiqmaydi." },
+    { x: 80, y: 16, date: "Bir kuni", title: "Birga o'tgan kech", text: "Hech qanday reja yo'q edi. Shunchaki birga bo'ldik, va bu eng yaxshi kechalardan biri bo'ldi." },
+    { x: 92, y: 40, date: "Bir kuni", title: "Sog'inch", text: "Bir kun ko'rmasam ham seni sog'inishni o'rgandim. Bu his menga ko'p narsani tushuntirdi." },
+    { x: 78, y: 68, date: "Kelajak", title: "Bundan keyingisi", text: "Bundan keyingi kunlarning hammasini sen bilan rejalashtirgim keladi. Kichik ham, katta ham." }
+  ],
+  reasons: [
+    "Kulganingda xona yorishib ketadi.",
+    "Menga hech qachon shoshilmay quloq solasan.",
+    "Eng oddiy kunni ham bayramga aylantira olasan.",
+    "Kamchiliklarimni bilsang ham yonimda qolasan.",
+    "Ovozingni eshitsam, kunim yaxshi o'tadi.",
+    "Sen bilan jim o'tirish ham yoqimli.",
+    "Orzularing meni ham ilhomlantiradi.",
+    "Ko'zlaringga qarasam, vaqt to'xtaganday bo'ladi.",
+    "Sen bor joyda o'zimni uyda his qilaman.",
+    "Meni yaxshiroq inson bo'lishga undaysan.",
+    "Qiyin paytda ham kulishni bilasan.",
+    "Shunchaki sen bo'lganing uchun."
+  ],
+  letter: [
+    "{name},",
+    "Bu sahifani qanday boshlashni uzoq o'yladim. Kod yozish oson, lekin senga nima his qilishimni oddiy so'zlar bilan aytish qiyin. Shuning uchun har bir yulduzga bitta lahzani, har bir sababga sevgimning kichik bir bo'lagini joyladim.",
+    "Hayot ba'zan shoshiltiradi, ammo men har doim seni to'xtab, e'tibor bilan eshitadigan odam bo'lishni xohlayman. Quvonchingda birinchi bo'lib yonginangda bo'lay, qiyin kunlaringda esa so'zsiz tayanch bo'lay.",
+    "Sen borligingdan minnatdorman."
+  ],
+  daily: [
+    "Bugun ham seni o'ylab uyg'ondim.",
+    "Kuning yengil, kayfiyating yaxshi o'tsin.",
+    "Charchasang, esla: yoningda seni qo'llab turgan odam bor.",
+    "Sen o'zing o'ylagandan ham kuchlisan.",
+    "Bugun o'zingga mehribon bo'l. Sen shunga loyiqsan.",
+    "Seni ko'rish uchun kunlarni sanab yuraman.",
+    "Har kuni senda yangi bir yaxshi tomonni kashf qilaman.",
+    "Bugun hammasi yaxshi bo'ladi, men senga ishonaman.",
+    "Kulgi senga juda yarashadi. Bugun ko'proq kul.",
+    "Sen bilan o'tgan har bir kun men uchun sovg'a.",
+    "Qiyin ishda ham sendan faxrlanaman.",
+    "Kechqurun ovozingni eshitishni kutaman."
+  ],
+  bucket: [
+    "Birga kinoga borish",
+    "Tog'ga sayohat qilish",
+    "Birga biror taom pishirish",
+    "Tunda yulduzlarni tomosha qilish",
+    "Bir-birimizga qo'lda xat yozish",
+    "Yangi shaharni birga kashf qilish",
+    "Birga rasmlardan albom yig'ish",
+    "Yomg'irda sayr qilish"
+  ],
+  question: "Bundan keyingi sahifalarni ham birga yozamizmi?",
+  answer: "Seni juda yaxshi ko'raman. Bugun ham, ertaga ham, qolgan barcha kunlarda ham."
+};
+
+/* ===== umumiy yordamchilar ===== */
+const $ = (s) => document.querySelector(s);
+const RM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const name = CONFIG.name;
+
+$("#title").textContent = name + ", bu sahifa faqat sen uchun";
+$("#askTitle").textContent = CONFIG.question;
+$("#answerText").textContent = CONFIG.answer;
+
+const lb = $("#letterBody");
+CONFIG.letter.forEach((t) => {
+  const p = document.createElement("p");
+  p.textContent = t.replace("{name}", name);
+  lb.appendChild(p);
+});
+const sign = document.createElement("p");
+sign.className = "sign";
+sign.textContent = CONFIG.from;
+lb.appendChild(sign);
+
+/* ===== ovoz (WebAudio, faqat bosilganda) ===== */
+let audioCtx = null, soundOn = true;
+const SCALE = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
+function chime(i, when) {
+  if (!soundOn) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const t = audioCtx.currentTime + (when || 0);
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = "sine";
+    o.frequency.value = SCALE[i % SCALE.length];
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.14, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.3);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + 1.4);
+  } catch (e) { /* ovoz ishlamasa, sahifa baribir ishlaydi */ }
+}
+$("#soundBtn").addEventListener("click", (e) => {
+  soundOn = !soundOn;
+  e.currentTarget.setAttribute("aria-pressed", String(soundOn));
+  e.currentTarget.textContent = soundOn ? "Ovoz yoqilgan" : "Ovoz o'chirilgan";
+  if (soundOn) chime(2);
+});
+
+/* ===== birga o'tgan vaqt ===== */
+const since = new Date(CONFIG.since).getTime();
+function tick() {
+  let ms = Date.now() - since;
+  const future = ms < 0;
+  ms = Math.abs(ms);
+  const s = Math.floor(ms / 1000);
+  $("#cD").textContent = Math.floor(s / 86400).toLocaleString("en-US").replace(/,/g, " ");
+  $("#cH").textContent = Math.floor((s % 86400) / 3600);
+  $("#cM").textContent = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+  $("#cS").textContent = String(s % 60).padStart(2, "0");
+  $("#clockCap").textContent = future
+    ? "Birga bo'lishimizga qolgan vaqt. Har soniyasini kutyapman."
+    : "Biz birga bo'lgan vaqt. Har soniyasi men uchun qimmat.";
+}
+tick();
+setInterval(tick, 1000);
+
+/* ===== yulduzlar turkumi ===== */
+const mapEl = $("#map"), memEl = $("#memory"), progEl = $("#progress");
+const N = CONFIG.memories.length;
+const seen = new Set();
+const NS = "http://www.w3.org/2000/svg";
+const svg = document.createElementNS(NS, "svg");
+svg.setAttribute("viewBox", "0 0 100 74");
+svg.setAttribute("preserveAspectRatio", "none");
+svg.setAttribute("aria-hidden", "true");
+const poly = document.createElementNS(NS, "polygon");
+poly.setAttribute("points", CONFIG.memories.map((m) => m.x + "," + (m.y * 0.74).toFixed(2)).join(" "));
+svg.appendChild(poly);
+mapEl.appendChild(svg);
+
+const buttons = CONFIG.memories.map((m, i) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "star";
+  b.style.left = m.x + "%";
+  b.style.top = m.y + "%";
+  b.style.setProperty("--d", (i * 0.37).toFixed(2) + "s");
+  b.setAttribute("aria-label", (i + 1) + "-yulduz: " + m.title);
+  b.addEventListener("click", () => openStar(i));
+  mapEl.appendChild(b);
+  return b;
+});
+
+function updateProgress() {
+  progEl.textContent = seen.size + " / " + N + " yulduz topildi";
+}
+function openStar(i) {
+  const m = CONFIG.memories[i];
+  buttons.forEach((b, j) => b.classList.toggle("on", j === i));
+  buttons[i].classList.add("seen");
+  seen.add(i);
+  chime(i);
+  memEl.innerHTML = "";
+  const box = document.createElement("div");
+  box.className = "fade";
+  const w = document.createElement("p"); w.className = "when"; w.textContent = m.date;
+  const h = document.createElement("h3"); h.textContent = m.title;
+  const p = document.createElement("p"); p.textContent = m.text;
+  box.append(w, h, p);
+  if (m.photo) {
+    const img = new Image();
+    img.className = "shot";
+    img.alt = m.title;
+    img.onerror = () => img.remove();
+    img.src = m.photo;
+    box.appendChild(img);
+  }
+  memEl.appendChild(box);
+  updateProgress();
+  if (seen.size === N && !mapEl.classList.contains("lit")) {
+    mapEl.classList.add("lit");
+    setTimeout(() => {
+      const f = document.createElement("p");
+      f.className = "fade";
+      f.style.cssText = "margin-top:14px;color:var(--gold)";
+      f.textContent = "Hammasini topding. Ular birgalikda yurak hosil qildi, chunki sen shunday ta'sir qilasan menga.";
+      memEl.appendChild(f);
+      [0, 2, 4, 5].forEach((k, n) => chime(k, n * 0.18));
+    }, 600);
+  }
+}
+updateProgress();
+
+/* ===== sabablar ===== */
+let order = [], pos = 0;
+function shuffle(a) {
+  const r = a.slice();
+  for (let i = r.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [r[i], r[j]] = [r[j], r[i]];
+  }
+  return r;
+}
+order = shuffle(CONFIG.reasons);
+$("#reasonBtn").addEventListener("click", () => {
+  if (pos >= order.length) { order = shuffle(CONFIG.reasons); pos = 0; }
+  const t = $("#reasonText");
+  t.classList.remove("fade");
+  void t.offsetWidth;
+  t.textContent = order[pos];
+  t.classList.add("fade");
+  pos++;
+  chime(pos + 1);
+  $("#reasonCount").textContent = pos + " / " + CONFIG.reasons.length;
+  $("#reasonBtn").textContent = "Yana bitta";
+});
+
+/* ===== bugungi so'z ===== */
+(function () {
+  const MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
+  const d = new Date();
+  const day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+  $("#dailyDate").textContent = d.getDate() + "-" + MONTHS[d.getMonth()] + ", bugungi so'z";
+  $("#dailyText").textContent = CONFIG.daily[day % CONFIG.daily.length];
+})();
+
+/* ===== birga qilamiz ===== */
+const TODO_KEY = "birga-qilamiz-v1";
+const todoList = $("#todoList"), todoCount = $("#todoCount");
+let todos = null;
+try {
+  const raw = localStorage.getItem(TODO_KEY);
+  if (raw) todos = JSON.parse(raw);
+} catch (e) { /* xotira ishlamasa, ro'yxat standart holda ochiladi */ }
+if (!Array.isArray(todos) || !todos.every((x) => x && typeof x.t === "string")) {
+  todos = CONFIG.bucket.map((t) => ({ t, d: false }));
+}
+function saveTodos() {
+  try { localStorage.setItem(TODO_KEY, JSON.stringify(todos)); } catch (e) { /* e'tiborsiz */ }
+}
+function countTodos() {
+  const done = todos.filter((x) => x.d).length;
+  todoCount.textContent = done + " / " + todos.length + " bajarildi";
+}
+function renderTodos() {
+  todoList.innerHTML = "";
+  todos.forEach((it, i) => {
+    const li = document.createElement("li");
+    li.classList.toggle("done", !!it.d);
+    const label = document.createElement("label");
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.id = "todo-" + i;
+    cb.checked = !!it.d;
+    cb.addEventListener("change", () => {
+      it.d = cb.checked;
+      li.classList.toggle("done", it.d);
+      saveTodos();
+      countTodos();
+      if (it.d) chime(i + 2);
+    });
+    const sp = document.createElement("span");
+    sp.textContent = it.t;
+    label.append(cb, sp);
+    li.appendChild(label);
+    todoList.appendChild(li);
+  });
+  countTodos();
+}
+renderTodos();
+$("#todoForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const inp = $("#todoInput");
+  const t = inp.value.trim().slice(0, 80);
+  if (!t) return;
+  todos.push({ t, d: false });
+  inp.value = "";
+  saveTodos();
+  renderTodos();
+  chime(5);
+});
+
+/* ===== oxirgi savol ===== */
+const zone = $("#zone"), noBtn = $("#noBtn"), yesBtn = $("#yesBtn");
+let dodges = 0, resigned = false;
+const NO_LABELS = ["Yo'q", "Aniqmi?", "Qaytadan o'yla", "Bo'lmaydi-ku", "Hali ham yo'qmi?", "Mayli, ha"];
+function dodge() {
+  if (resigned) return;
+  dodges++;
+  const label = NO_LABELS[Math.min(dodges, NO_LABELS.length - 1)];
+  noBtn.textContent = label;
+  if (dodges >= NO_LABELS.length - 1) { resigned = true; noBtn.classList.remove("floating"); noBtn.style.left = noBtn.style.top = ""; noBtn.style.position = "static"; return; }
+  noBtn.classList.add("floating");
+  const zr = zone.getBoundingClientRect(), br = noBtn.getBoundingClientRect();
+  const maxL = Math.max(0, zr.width - br.width), maxT = Math.max(0, zr.height - br.height);
+  noBtn.style.left = Math.random() * maxL + "px";
+  noBtn.style.top = Math.random() * maxT + "px";
+  yesBtn.style.fontSize = Math.min(1.7, 1 + dodges * 0.12) + "rem";
+}
+noBtn.addEventListener("pointerenter", dodge);
+noBtn.addEventListener("click", () => { if (resigned) say(); else dodge(); });
+yesBtn.addEventListener("click", say);
+
+function say() {
+  zone.hidden = true;
+  const a = $("#answer");
+  a.hidden = false;
+  a.classList.add("fade");
+  [0, 2, 4, 5, 7].forEach((k, n) => chime(k, n * 0.16));
+  celebrate();
+  a.scrollIntoView({ block: "center", behavior: RM ? "auto" : "smooth" });
+}
+
+/* ===== yuraklar yomg'iri ===== */
+const fx = $("#fx"), fctx = fx.getContext("2d");
+let parts = [], fxRun = false;
+function sizeFx() {
+  const d = Math.min(devicePixelRatio || 1, 2);
+  fx.width = innerWidth * d; fx.height = innerHeight * d;
+  fctx.setTransform(d, 0, 0, d, 0, 0);
+}
+sizeFx();
+function burst(cx, cy, n) {
+  const cols = ["#ff8aa1", "#f2c46d", "#ffd9e0", "#f5ecd9"];
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, v = 2 + Math.random() * 5;
+    parts.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, life: 1, decay: 0.006 + Math.random() * 0.008, size: 10 + Math.random() * 18, c: cols[i % cols.length] });
+  }
+}
+function celebrate() {
+  if (RM) return;
+  let k = 0;
+  const fire = () => {
+    burst(innerWidth * (0.15 + Math.random() * 0.7), innerHeight * (0.2 + Math.random() * 0.35), 26);
+    if (!fxRun) { fxRun = true; requestAnimationFrame(loopFx); }
+  };
+  fire();
+  const id = setInterval(() => {
+    fire();
+    if (++k > 7) clearInterval(id);
+  }, 420);
+}
+function loopFx() {
+  fctx.clearRect(0, 0, innerWidth, innerHeight);
+  parts = parts.filter((p) => p.life > 0);
+  parts.forEach((p) => {
+    p.x += p.vx; p.y += p.vy; p.vy += 0.09; p.vx *= 0.99; p.life -= p.decay;
+    fctx.globalAlpha = Math.max(p.life, 0);
+    fctx.fillStyle = p.c;
+    fctx.font = p.size + "px serif";
+    fctx.fillText("\u2665", p.x, p.y);
+  });
+  fctx.globalAlpha = 1;
+  if (!parts.length) { fxRun = false; return; }
+  requestAnimationFrame(loopFx);
+}
+
+/* ===== tungi osmon ===== */
+const sky = $("#sky"), sctx = sky.getContext("2d");
+let W = 0, H = 0, field = [], shoot = null;
+function sizeSky() {
+  const d = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  sky.width = W * d; sky.height = H * d;
+  sctx.setTransform(d, 0, 0, d, 0, 0);
+  field = Array.from({ length: Math.round((W * H) / 8500) }, () => ({
+    x: Math.random() * W, y: Math.random() * H,
+    r: Math.random() * 1.3 + 0.25, o: 0.35 + Math.random() * 0.65,
+    sp: 0.6 + Math.random() * 1.8, ph: Math.random() * 6.28
+  }));
+}
+function drawSky(t) {
+  sctx.clearRect(0, 0, W, H);
+  for (const s of field) {
+    const a = RM ? s.o * 0.8 : s.o * (0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t / 1000 * s.sp + s.ph)));
+    sctx.fillStyle = "rgba(245,236,217," + a.toFixed(3) + ")";
+    sctx.beginPath(); sctx.arc(s.x, s.y, s.r, 0, 6.2832); sctx.fill();
+  }
+  if (!RM) {
+    if (!shoot && Math.random() < 0.003) {
+      shoot = { x: Math.random() * W * 0.8 + W * 0.2, y: Math.random() * H * 0.35, vx: -7, vy: 3.2, life: 1 };
+    }
+    if (shoot) {
+      const g = sctx.createLinearGradient(shoot.x, shoot.y, shoot.x - shoot.vx * 9, shoot.y - shoot.vy * 9);
+      g.addColorStop(0, "rgba(245,236,217," + shoot.life + ")");
+      g.addColorStop(1, "rgba(245,236,217,0)");
+      sctx.strokeStyle = g; sctx.lineWidth = 1.5;
+      sctx.beginPath(); sctx.moveTo(shoot.x, shoot.y); sctx.lineTo(shoot.x - shoot.vx * 9, shoot.y - shoot.vy * 9); sctx.stroke();
+      shoot.x += shoot.vx; shoot.y += shoot.vy; shoot.life -= 0.016;
+      if (shoot.life <= 0) shoot = null;
+    }
+    requestAnimationFrame(drawSky);
+  }
+}
+sizeSky();
+requestAnimationFrame(drawSky);
+let rt;
+addEventListener("resize", () => {
+  clearTimeout(rt);
+  rt = setTimeout(() => { sizeSky(); sizeFx(); if (RM) requestAnimationFrame(drawSky); }, 150);
+});
+</script>
+</body>
+</html>
