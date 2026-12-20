@@ -207,6 +207,82 @@ body[data-mood="happy"] .track { filter: drop-shadow(0 0 6px rgba(242, 196, 109,
 @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .shot { display: block; max-width: 100%; max-height: 340px; margin-top: 16px; border-radius: 10px; object-fit: cover; }
 
+/* hero chip */
+.heroacts { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 26px; margin-top: 34px; }
+.heroacts .scrollcue { margin-top: 0; }
+.pill { display: inline-flex; align-items: center; gap: 10px; padding: 11px 18px; border-radius: 999px; border: 1px solid var(--line); background: rgba(18, 24, 66, 0.72); color: var(--ink); text-decoration: none; font-size: 0.88rem; }
+.pill b { color: var(--gold); font-variant-numeric: tabular-nums; }
+.pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rose); box-shadow: 0 0 10px var(--rose); animation: pulse 1.8s ease-in-out infinite; }
+
+/* countdown */
+.cd-card { margin-top: 26px; padding: 26px 16px 24px; background: rgba(18, 24, 66, 0.72); border: 1px solid var(--line); border-radius: 22px; }
+.cd-card.done { animation: donegl 2.6s ease-in-out infinite; }
+@keyframes donegl { 0%, 100% { box-shadow: 0 0 0 rgba(255, 138, 161, 0); } 50% { box-shadow: 0 0 36px rgba(255, 138, 161, 0.45); } }
+.cd-date { margin: 0 0 20px; text-align: center; font-size: 0.78rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--dim); }
+.cd-date b { color: var(--gold); font-weight: 600; }
+.rings { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 10px; }
+.ring { position: relative; width: 100%; max-width: 124px; aspect-ratio: 1; margin: 0 auto; }
+.ring svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 5; stroke-linecap: round; }
+.ring .bg { stroke: rgba(154, 163, 199, 0.18); }
+.ring .fg { stroke: var(--gold); transition: stroke-dashoffset 0.6s ease; filter: drop-shadow(0 0 4px rgba(242, 196, 109, 0.55)); }
+.ring:nth-child(4) .fg { stroke: var(--rose); transition: none; filter: drop-shadow(0 0 4px rgba(255, 138, 161, 0.55)); }
+.rn { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+.rn b { font: 600 clamp(1.35rem, 6.6vw, 2.1rem)/1 var(--display); color: var(--ink); font-variant-numeric: tabular-nums; }
+.rn span { margin-top: 5px; font-size: 0.56rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); }
+.journey { margin-top: 28px; }
+.jbar { position: relative; height: 8px; border-radius: 99px; background: rgba(154, 163, 199, 0.2); }
+.jfill { height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--gold), var(--rose)); transition: width 1s ease; }
+.jheart { position: absolute; top: 50%; left: 0; transform: translate(-50%, -50%); color: var(--rose); font-size: 22px; line-height: 1; text-shadow: 0 0 12px rgba(255, 138, 161, 0.8); transition: left 1s ease; }
+.jlab { display: flex; justify-content: space-between; gap: 10px; margin-top: 12px; font-size: 0.74rem; color: var(--dim); }
+.jtxt { margin: 14px 0 0; text-align: center; font: italic 500 1.3rem/1.2 var(--display); color: var(--gold); }
+
+/* envelopes */
+.envgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); gap: 14px; margin-top: 26px; }
+.env { position: relative; aspect-ratio: 4 / 3.2; padding: 0; border: 0; border-radius: 14px; cursor: pointer; text-align: left; font-family: var(--body); color: var(--ink); overflow: hidden; perspective: 600px;
+  background: linear-gradient(160deg, #2a2f6b, #1b2050); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(242, 196, 109, 0.22); transition: transform 0.25s, filter 0.3s; }
+.env:hover:not(.locked) { transform: translateY(-3px); }
+.env:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.env .paper { position: absolute; left: 11%; right: 11%; top: 16%; height: 58%; background: #f7efdf; border-radius: 4px; transform: translateY(24%); transition: transform 0.55s cubic-bezier(0.3, 1.3, 0.5, 1); z-index: 1; }
+.env .paper::after { content: ""; position: absolute; left: 14%; right: 14%; top: 26%; height: 3px; border-radius: 2px; background: rgba(42, 26, 53, 0.18); box-shadow: 0 8px 0 rgba(42, 26, 53, 0.14), 0 16px 0 rgba(42, 26, 53, 0.1); }
+.env .flap { position: absolute; left: 0; right: 0; top: 0; height: 62%; z-index: 2; background: linear-gradient(180deg, #3b4189, #2c3172); clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: top; transition: transform 0.5s ease; }
+.env .pocket { position: absolute; inset: 0; z-index: 3; background: linear-gradient(to top right, rgba(255, 255, 255, 0.07) 49.6%, transparent 50%) left / 50% 100% no-repeat, linear-gradient(to top left, rgba(255, 255, 255, 0.1) 49.6%, transparent 50%) right / 50% 100% no-repeat; }
+.env .seal { position: absolute; z-index: 4; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; display: grid; place-items: center; font-size: 16px; color: #3a1330; background: radial-gradient(circle at 35% 30%, #ffb3c3, #ff8aa1 60%, #e0607d); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35); transition: opacity 0.3s, transform 0.3s; }
+.env .edate { position: absolute; z-index: 4; left: 12px; bottom: 27px; font: 600 0.95rem/1 var(--body); }
+.env .estate { position: absolute; z-index: 4; left: 12px; bottom: 11px; font-size: 0.68rem; letter-spacing: 0.06em; color: var(--dim); }
+.env.opening .flap, .env.opened .flap { transform: rotateX(180deg); }
+.env.opening .paper, .env.opened .paper { transform: translateY(-10%); }
+.env.opening .seal, .env.opened .seal { opacity: 0; transform: scale(0.4); }
+.env.opened { filter: saturate(0.7) brightness(0.92); }
+.env.locked { filter: saturate(0.25) brightness(0.78); cursor: default; }
+.env.locked .paper { display: none; }
+.env.locked .seal { background: #3d4373; box-shadow: none; }
+.env.fresh .seal { animation: wob 2.8s ease-in-out infinite; }
+.env.fresh::after { content: ""; position: absolute; z-index: 5; top: 10px; right: 10px; width: 9px; height: 9px; border-radius: 50%; background: var(--rose); box-shadow: 0 0 10px var(--rose); animation: pulse 1.6s ease-in-out infinite; }
+.env.today { animation: todayglow 2.4s ease-in-out infinite; }
+@keyframes todayglow { 0%, 100% { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(242, 196, 109, 0.35); } 50% { box-shadow: 0 8px 26px rgba(242, 196, 109, 0.35), inset 0 0 0 2px rgba(242, 196, 109, 0.9); } }
+@keyframes wob { 0%, 70%, 100% { transform: rotate(0); } 78% { transform: rotate(-10deg) scale(1.08); } 86% { transform: rotate(8deg) scale(1.08); } 94% { transform: rotate(-4deg); } }
+.env.shake { animation: shk 0.4s ease; }
+@keyframes shk { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }
+.envmsg { min-height: 1.6em; margin: 16px 0 0; font-size: 0.9rem; color: var(--rose); }
+
+/* letter sheet */
+.sheet-back { position: fixed; inset: 0; z-index: 60; background: rgba(5, 8, 24, 0.72); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); opacity: 0; transition: opacity 0.3s; }
+.sheet-back.open { opacity: 1; }
+.sheet { position: fixed; z-index: 61; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 560px; max-height: 86svh; overflow-y: auto; overscroll-behavior: contain;
+  padding: 44px max(24px, env(safe-area-inset-left, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)); border-radius: 26px 26px 0 0;
+  background: linear-gradient(180deg, #f9f2e3, #f1e6d0); color: #2a1a35; transform: translateY(105%); transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.5); }
+.sheet.open { transform: none; }
+.sheet .wax { position: absolute; top: -18px; left: 50%; width: 42px; height: 42px; margin-left: -21px; border-radius: 50%; display: grid; place-items: center; font-size: 20px; color: #3a1330; background: radial-gradient(circle at 35% 30%, #ffb3c3, #ff8aa1 60%, #e0607d); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4); }
+.sheet .x { position: absolute; top: 12px; right: 14px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(42, 26, 53, 0.08); color: #2a1a35; font-size: 1.3rem; line-height: 1; cursor: pointer; }
+.sheet .x:focus-visible { outline: 2px solid #2a1a35; outline-offset: 2px; }
+.sheet .sd { margin: 0 0 8px; font: 600 0.7rem/1 var(--body); letter-spacing: 0.2em; text-transform: uppercase; color: #b5415f; }
+.sheet h3 { margin: 0 0 14px; font: italic 500 clamp(1.9rem, 8vw, 2.5rem)/1.08 var(--display); text-wrap: balance; }
+.sheet .st { margin: 0; font-size: 1.05rem; max-width: 46ch; }
+.sheet .task { margin-top: 20px; padding: 14px 16px; border: 1.5px dashed #c8647f; border-radius: 12px; background: rgba(255, 138, 161, 0.12); }
+.sheet .task b { display: block; margin-bottom: 4px; font: 600 0.68rem/1 var(--body); letter-spacing: 0.18em; text-transform: uppercase; color: #b5415f; }
+.sheet .sg { margin: 22px 0 0; font: italic 500 1.6rem/1 var(--display); color: #b5415f; }
+
 /* game */
 .gamecard { position: relative; margin-top: 26px; border: 1px solid var(--line); border-radius: 22px; overflow: hidden; background: linear-gradient(180deg, #151b52 0%, #0b0f2e 100%); }
 .ghud { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 14px 18px 4px; font-size: 0.85rem; color: var(--dim); font-variant-numeric: tabular-nums; }
@@ -290,7 +366,10 @@ footer { color: var(--dim); font-size: 0.8rem; text-align: center; }
       <p class="eyebrow" id="dailyDate"></p>
       <p class="daily-text" id="dailyText"></p>
     </div>
-    <a class="scrollcue" href="#sorry"><i></i>Pastga tush</a>
+    <div class="heroacts">
+      <a class="pill" href="#countdown"><span class="dot"></span><span id="heroLeft">Uchrashuvga <b>...</b></span></a>
+      <a class="scrollcue" href="#sorry"><i></i>Pastga tush</a>
+    </div>
   </section>
 
   <!-- 2. kechirim -->
@@ -387,6 +466,31 @@ footer { color: var(--dim); font-size: 0.8rem; text-align: center; }
     </div>
   </section>
 
+  <!-- 2b. uchrashuvgacha sanoq -->
+  <section id="countdown">
+    <p class="eyebrow rv">Uchrashuvgacha</p>
+    <h2 class="rv" id="cdTitle">Ko'rishishimizga oz qoldi</h2>
+    <div class="cd-card rv" id="cdCard">
+      <p class="cd-date">Uchrashuv: <b id="cdWhen"></b></p>
+      <div class="rings" id="rings" role="timer" aria-label="Uchrashuvgacha qolgan vaqt"></div>
+      <div class="journey">
+        <div class="jbar"><div class="jfill" id="jfill"></div><span class="jheart" id="jheart">&#9829;</span></div>
+        <div class="jlab"><span id="jFrom"></span><span id="jTo"></span></div>
+        <p class="jtxt" id="jtxt"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2c. kunlik konvertlar -->
+  <section id="envelopes">
+    <p class="eyebrow rv">Kunlik konvertlar</p>
+    <h2 class="rv">Har kuni bitta sirli konvert</h2>
+    <p class="lead rv">Uchrashuvimizgacha har kuni bitta konvert ochiladi: iliq so'z, kichik vazifa yoki syurpriz. Hali ochilmaganlari o'z kunini kutadi.</p>
+    <div class="envgrid rv" id="envGrid"></div>
+    <p class="envmsg" id="envMsg" aria-live="polite"></p>
+    <p class="progress" id="envProg"></p>
+  </section>
+
   <!-- 3. yulduzlar -->
   <section id="stars">
     <div class="map-head rv">
@@ -461,6 +565,17 @@ footer { color: var(--dim); font-size: 0.8rem; text-align: center; }
   <footer>Har bir qatori sevgi bilan yozilgan.</footer>
 </main>
 
+<div class="sheet-back" id="sheetBack" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle" hidden>
+  <span class="wax" aria-hidden="true">&#9829;</span>
+  <button class="x" id="shClose" type="button" aria-label="Yopish">&times;</button>
+  <p class="sd" id="shDate"></p>
+  <h3 id="shTitle"></h3>
+  <p class="st" id="shText"></p>
+  <div class="task"><b>Bugungi kichik vazifa</b><span id="shTask"></span></div>
+  <p class="sg" id="shSign"></p>
+</div>
+
 <script>
 /* ===== Shu yerni o'zgartiring: matnlar, sanalar, xotiralar. Hozirgilari namuna. ===== */
 const CONFIG = {
@@ -526,6 +641,29 @@ const CONFIG = {
     "Bir-birimizga qo'lda xat yozish",
     "Yangi shaharni birga kashf qilish",
     "Yomg'irda sayr qilish"
+  ],
+  // Uchrashuv: [yil, oy, kun, soat, daqiqa]. Soatni aniq bilsangiz o'zgartiring.
+  meet: { date: [2027, 1, 5, 0, 0], label: "5-yanvar, 2027" },
+  // Konvertlar shu sanadan boshlab har kuni bittadan ochiladi: [yil, oy, kun]
+  startDate: [2026, 12, 20],
+  envelopes: [
+    { title: "Boshlanish", text: "Bu konvertlar uchrashuvimizgacha har kuni bittadan ochiladi. Har birida kichik bir narsa bor: iliq so'z, vazifa yoki sirli syurpriz.", task: "Bugun menga \"Salom, Jasurbek\" deb yoz." },
+    { title: "Tanishgan kunimiz", text: "Bugun tanishgan kunimizni o'yladim. Oddiy kun edi, lekin hayotimni o'zgartirdi.", task: "Tanishganimizdan eng yaxshi esdalikni menga yozib yubor." },
+    { title: "Sening kulging", text: "Kulganingni eshitmagan kunim ancha bo'sh o'tadi. Shuning uchun bugun seni kuldirmoqchiman.", task: "Meni bugun bir marta kuldir: hazil yoki mem yubor." },
+    { title: "Rasm vaqti", text: "Uchrashgunimizcha rasm almashib turaylik. Shunda kunlaring qanday o'tayotganini ko'raman.", task: "Bugun qilayotgan ishingdan bitta rasm yubor." },
+    { title: "Qo'shiq", text: "Musiqa masofani qisqartiradi. Bugun bir-birimizga bittadan qo'shiq tanlaymiz.", task: "Menga bugun yoqqan qo'shiqni yubor, men ham senga yuboraman." },
+    { title: "Sabr", text: "Kutish qiyin, bilaman. Lekin har bir o'tgan kun bizni uchrashuvga yaqinlashtiryapti.", task: "Bugun o'zingga yoqadigan bitta kichik ish qil, men ham shunday qilaman." },
+    { title: "Video qo'ng'iroq", text: "Eng ko'p sog'inadigan narsam: shunchaki yoningda o'tirib gaplashish.", task: "Bugun kechqurun 10 daqiqa video qo'ng'iroq qilaylik." },
+    { title: "Orzu", text: "Ba'zan uchrashganimizdagi birinchi daqiqani tasavvur qilaman. Seni ko'rganimda nima deyishni hali bilmayman.", task: "Uchrashganda birinchi nima qilmoqchisan? Yozib yubor." },
+    { title: "Rahmat", text: "Qiyin kunlarimda yoningda bo'lganing, tinglaganing va tushunganing uchun rahmat.", task: "Bugun menga bitta yaxshi so'z ayt, men ham senga aytaman." },
+    { title: "Savol-javob", text: "Bir-birimizni yanada yaxshiroq bilaylik. Bugun kichik o'yin o'ynaymiz.", task: "Bir-birimizga 3 tadan savol beramiz. Eng qiziqini yubor." },
+    { title: "Masofa", text: "320 km juda uzoq tuyuladi. Lekin har kuni seni yuragimda olib yuraman, shuning uchun u hisobda yo'q.", task: "Bugun menga \"yaqinman\" deb yoz." },
+    { title: "Reja", text: "Uchrashadigan kunimizni juda yaxshi o'tkazmoqchiman. Ko'chadagi sayr ham, issiq choy ham menga yetadi, faqat sen bo'lsang.", task: "5-yanvar kuni qayerga borishni xohlaysan? Taklif yubor." },
+    { title: "Xotira", text: "Eng yoqqan suhbatimizni eslayman. Ba'zan bir gap ham kun bo'yi tabassum qildiradi.", task: "Sening eng yoqqan suhbatimiz qaysi edi? Yozib yubor." },
+    { title: "Uch kun qoldi", text: "Uch kun. Endi sanash osonroq, chunki barmoqlarim yetadi.", task: "Uch kundan keyin ko'rishamiz. Menga \"tayyorman\" deb yoz." },
+    { title: "Kichik va'da", text: "Va'dam: uchrashganimizda telefonni chetga qo'yaman va butun e'tiborim senda bo'ladi.", task: "Sen ham bitta kichik va'da ber, men uni eslab yuraman." },
+    { title: "Ertaga", text: "Ertaga ko'rishamiz. Bu so'zni yozishning o'zi yuragimni tezlashtirdi.", task: "Bugun erta uxla, ertaga hammasi yaxshi bo'ladi." },
+    { title: "Bugun!", text: "Bugun ko'rishamiz. Birinchi rasmimizni olamiz, va bu hali boshlanishi.", task: "Meni topganingda qattiq quchoqlab ol." }
   ],
   gameTarget: 20,
   gameMsgs: ["Seni sog'indim", "Sen mening eng yaxshi yangiligim", "Yana bir qadam yaqinroq", "Sen bilan hammasi yengil", "Yuragim senga qarab uchyapti", "Deyarli yetib keldim"],
@@ -907,7 +1045,7 @@ function loopFx() {
 }
 /* ekranning istalgan joyiga bosganda kichik yuraklar */
 addEventListener("pointerdown", (e) => {
-  if (e.target.closest && e.target.closest("button, input, label, a, .star, .creature, .gamecard")) return;
+  if (e.target.closest && e.target.closest("button, input, label, a, .star, .creature, .gamecard, .env, .sheet")) return;
   burstHearts(e.clientX, e.clientY, 4);
 }, { passive: true });
 
@@ -943,6 +1081,139 @@ function drawSky(t) {
 sizeSky(); requestAnimationFrame(drawSky);
 let rt;
 addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { sizeSky(); sizeFx(); if (RM) requestAnimationFrame(drawSky); }, 200); });
+
+/* ===== uchrashuvgacha sanoq ===== */
+(function () {
+  const [my, mmo, md, mh, mi] = CONFIG.meet.date;
+  const meet = new Date(my, mmo - 1, md, mh || 0, mi || 0, 0).getTime();
+  const [sy, sm, sd] = CONFIG.startDate;
+  const start = new Date(sy, sm - 1, sd).getTime();
+  const MF = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
+  const C = 2 * Math.PI * 34;
+  $("#cdWhen").textContent = CONFIG.meet.label;
+  $("#jFrom").textContent = new Date(start).getDate() + "-" + MF[new Date(start).getMonth()];
+  $("#jTo").textContent = new Date(meet).getDate() + "-" + MF[new Date(meet).getMonth()];
+  const defs = [["d", "kun"], ["h", "soat"], ["m", "daqiqa"], ["s", "soniya"]];
+  $("#rings").innerHTML = defs.map((x) =>
+    '<div class="ring"><svg viewBox="0 0 80 80" aria-hidden="true"><circle class="bg" cx="40" cy="40" r="34"/><circle class="fg" id="rg-' + x[0] + '" cx="40" cy="40" r="34" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '"/></svg><div class="rn"><b id="rn-' + x[0] + '">0</b><span>' + x[1] + "</span></div></div>").join("");
+  const total = Math.max(1, Math.ceil((meet - start) / 86400000));
+  let celebrated = false;
+  function setRing(k, frac) { $("#rg-" + k).setAttribute("stroke-dashoffset", (C * (1 - Math.max(0, Math.min(1, frac)))).toFixed(2)); }
+  function tick() {
+    const now = Date.now();
+    let ms = meet - now;
+    const done = ms <= 0;
+    ms = Math.max(0, ms);
+    const s = Math.floor(ms / 1000), d = Math.floor(s / 86400), hh = Math.floor((s % 86400) / 3600), mm = Math.floor((s % 3600) / 60), ss = s % 60;
+    $("#rn-d").textContent = d; $("#rn-h").textContent = String(hh).padStart(2, "0");
+    $("#rn-m").textContent = String(mm).padStart(2, "0"); $("#rn-s").textContent = String(ss).padStart(2, "0");
+    setRing("d", d / total); setRing("h", hh / 24); setRing("m", mm / 60); setRing("s", ss / 60);
+    const pct = Math.max(0, Math.min(1, (now - start) / (meet - start)));
+    $("#jfill").style.width = (pct * 100).toFixed(2) + "%";
+    $("#jheart").style.left = (pct * 100).toFixed(2) + "%";
+    const daysLeft = Math.ceil(ms / 86400000);
+    $("#jtxt").textContent = done ? "Bugun ko'rishamiz!" : "Yo'lning " + Math.round(pct * 100) + "% i o'tdi";
+    $("#cdTitle").textContent = done ? "Bugun ko'rishamiz!" : "Ko'rishishimizga " + daysLeft + " kun qoldi";
+    $("#cdCard").classList.toggle("done", done);
+    $("#heroLeft").innerHTML = done ? "<b>Bugun ko'rishamiz!</b>" : "Uchrashuvga <b>" + daysLeft + " kun</b> qoldi";
+    if (done && !celebrated) { celebrated = true; setTimeout(() => { confetti(); happySound(); }, 900); }
+  }
+  tick(); setInterval(tick, 1000);
+})();
+
+/* ===== kunlik konvertlar ===== */
+(function () {
+  const grid = $("#envGrid"), msg = $("#envMsg"), prog = $("#envProg");
+  const [sy, sm, sd] = CONFIG.startDate;
+  const MF = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
+  const KEY = "konvertlar-v1";
+  const FORCE = /[?&]ochiq=1/.test(location.search);
+  const LOCK = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#c9cff0" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  let opened = new Set();
+  try { opened = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) { /* xotira bo'lmasa, hammasi yangi */ }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...opened])); } catch (e) { /* e'tiborsiz */ } };
+  const n = CONFIG.envelopes.length;
+  const meetMs = new Date(CONFIG.meet.date[0], CONFIG.meet.date[1] - 1, CONFIG.meet.date[2]).getTime();
+  const dayMs = (i) => new Date(sy, sm - 1, sd + i).getTime();
+  const full = (i) => { const d = new Date(dayMs(i)); return d.getDate() + "-" + MF[d.getMonth()]; };
+  const today0 = () => { const t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()).getTime(); };
+  const diffOf = (i) => Math.round((dayMs(i) - today0()) / 86400000);
+
+  function stateText(i, locked, isToday) {
+    const df = diffOf(i);
+    if (locked) return df === 1 ? "Ertaga ochiladi" : df + " kundan keyin";
+    if (opened.has(i)) return "Ochilgan";
+    return isToday ? "Bugun" : "Yangi";
+  }
+  function counter() { prog.textContent = [...opened].filter((i) => i < n).length + " / " + n + " konvert ochildi"; }
+
+  function render() {
+    grid.innerHTML = "";
+    CONFIG.envelopes.forEach((e, i) => {
+      const df = diffOf(i), locked = !FORCE && df > 0, isToday = df === 0;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "env" + (locked ? " locked" : "") + (isToday ? " today" : "") + (opened.has(i) ? " opened" : "") + (!locked && !opened.has(i) ? " fresh" : "");
+      b.setAttribute("aria-label", full(i) + ": " + (locked ? "hali yopiq" : e.title));
+      if (locked) b.setAttribute("aria-disabled", "true");
+      b.innerHTML = '<span class="paper"></span><span class="flap"></span><span class="pocket"></span><span class="seal">' + (locked ? LOCK : "&#9829;") + '</span><span class="edate">' + full(i) + '</span><span class="estate">' + stateText(i, locked, isToday) + "</span>";
+      b.addEventListener("click", () => onTap(i, b, locked));
+      grid.appendChild(b);
+    });
+    counter();
+  }
+
+  function onTap(i, b, locked) {
+    if (locked) {
+      b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
+      const df = diffOf(i);
+      msg.textContent = full(i) + " konverti " + (df === 1 ? "ertaga" : df + " kundan keyin") + " ochiladi. Sabr qil, ko'rishamiz.";
+      tone(196, 0, 0.3, "triangle", 0.1); buzz(30);
+      return;
+    }
+    msg.textContent = "";
+    b.classList.add("opening");
+    [0, 2, 4, 6].forEach((k, x) => chime(k + 1, x * 0.09)); buzz([20, 30, 20]);
+    const r = b.getBoundingClientRect();
+    burstHearts(r.left + r.width / 2, r.top + r.height / 2, 10);
+    setTimeout(() => {
+      opened.add(i); save();
+      b.classList.remove("opening", "fresh"); b.classList.add("opened");
+      b.querySelector(".estate").textContent = "Ochilgan";
+      counter();
+      showSheet(i, b);
+      if (i === n - 1) { confetti(); happySound(); }
+    }, 520);
+  }
+
+  /* konvert varag'i */
+  const back = $("#sheetBack"), sheet = $("#sheet");
+  let lastFocus = null;
+  function showSheet(i, from) {
+    const e = CONFIG.envelopes[i], left = Math.max(0, Math.ceil((meetMs - today0()) / 86400000));
+    lastFocus = from;
+    $("#shDate").textContent = full(i) + " · " + (diffOf(i) === 0 && left === 0 ? "Bugun ko'rishamiz" : "Uchrashuvgacha " + Math.max(0, Math.round((meetMs - dayMs(i)) / 86400000)) + " kun");
+    $("#shTitle").textContent = e.title;
+    $("#shText").textContent = e.text;
+    $("#shTask").textContent = e.task;
+    $("#shSign").textContent = CONFIG.from;
+    back.hidden = false; sheet.hidden = false;
+    document.body.style.overflow = "hidden";
+    requestAnimationFrame(() => requestAnimationFrame(() => { back.classList.add("open"); sheet.classList.add("open"); $("#shClose").focus({ preventScroll: true }); }));
+  }
+  function hideSheet() {
+    if (sheet.hidden) return;
+    back.classList.remove("open"); sheet.classList.remove("open");
+    document.body.style.overflow = "";
+    setTimeout(() => { back.hidden = true; sheet.hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true }); }, RM ? 0 : 450);
+  }
+  $("#shClose").addEventListener("click", hideSheet);
+  back.addEventListener("click", hideSheet);
+  addEventListener("keydown", (e) => { if (e.key === "Escape") hideSheet(); });
+  render();
+  /* kun almashganda (yarim tundan keyin) konvertlar yangilansin */
+  setInterval(() => { if (sheet.hidden) { const key = diffOf(0) + ":" + new Date().getDate(); if (render.k !== key) { render.k = key; render(); } } }, 60000);
+})();
 
 /* ===== o'yin: Masofani qisqartir ===== */
 (function () {
